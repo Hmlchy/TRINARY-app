@@ -1,0 +1,41 @@
+{
+  "name": "trinary",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "TRINARY: a goofy meme phone where every binary choice has a third option.",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit && vite build && vite build -c vite.server.config.ts",
+    "build:client": "tsc --noEmit && vite build",
+    "build:server": "vite build -c vite.server.config.ts",
+    "start": "node --disable-warning=ExperimentalWarning dist-server/index.mjs",
+    "server": "npm run build:server && npm start",
+    "db:reseed": "npm run build:server && node --disable-warning=ExperimentalWarning dist-server/index.mjs --reseed",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit && tsc -p tsconfig.server.json --noEmit",
+    "assets": "node scripts/generate-assets.mjs"
+  },
+  "dependencies": {
+    "framer-motion": "^15.0.2",
+    "lucide-react": "^1.89.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "@types/react": "^18.3.32",
+    "@types/react-dom": "^18.3.7",
+    "@vitejs/plugin-react": "^6.3.1",
+    "autoprefixer": "^10.7.1",
+    "postcss": "^8.5.34",
+    "tailwindcss": "^3.4.19",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "engines": {
+    "node": ">=22.13"
+  }
+}
