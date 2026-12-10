@@ -38,7 +38,7 @@ export function conditionOf(code: number): Condition {
 }
 
 export const CONDITION_TEXT: Record<Condition, string> = {
-  clear: 'Clear', partly: 'Partly Cloudy', cloudy: 'Cloudy', fog: 'Foggy', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorms',
+  clear: 'Clear', partly: 'Bipor', cloudy: 'Cloudy', fog: 'Foggy', rain: 'Rain', snow: 'Snow', storm: 'Thunderstorms',
 };
 
 const URL_BASE = 'https://api.open-meteo.com/v1/forecast';

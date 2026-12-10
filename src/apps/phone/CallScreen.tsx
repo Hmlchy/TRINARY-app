@@ -263,7 +263,17 @@ function InCall({ call }: { call: Call }) {
       </div>
 
       <div className="mt-auto grid grid-cols-3 gap-x-6 gap-y-5">
-        <CtlButton icon={<Volume2 size={30} />} label="speaker" active={call.speaker} onClick={() => phone.patch({ speaker: !call.speaker })} />
+        <CtlButton
+          icon={<Volume2 size={30} />}
+          label={call.knutil ? 'knútil' : call.speaker ? 'loud' : 'speaker'}
+          active={call.speaker || !!call.knutil}
+          onClick={() => {
+            // quiet → loud → knútil → quiet
+            if (call.knutil) phone.patch({ knutil: false, speaker: false });
+            else if (call.speaker) phone.patch({ speaker: false, knutil: true });
+            else phone.patch({ speaker: true });
+          }}
+        />
         <CtlButton icon={<Video size={30} />} label="FaceTime" onClick={() => useOs.getState().showToast('FaceTime is not available on a pord line')} />
         <CtlButton icon={call.muted ? <MicOff size={30} /> : <Mic size={30} />} label="mute" active={call.muted} onClick={() => phone.patch({ muted: !call.muted })} />
         <CtlButton icon={<UserPlus size={30} />} label="add" onClick={() => useOs.getState().showToast('Adding a third caller… it is The Bonk. Declined.')} />

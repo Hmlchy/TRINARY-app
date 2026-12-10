@@ -7,18 +7,16 @@ import { rectInScreen } from '../lib/frame';
 import { haptics } from '../lib/haptics';
 import { wallpaperUri } from '../lib/art';
 import { useClock } from '../lib/useClock';
-import { isTrian, trianClock } from '../lib/time';
+import { clock12, isTrian, trianClock } from '../lib/time';
 import { dayPord, pordLabel } from '../lib/pord';
 import { bonkPhase } from '../lib/bonk';
-import { formatTri, signColor, sub } from '../lib/pleccative';
+import { formatTri, signColor, sub, type Tri } from '../lib/pleccative';
 import { pickOutcome } from '../lib/sicnorp';
 import { sfx } from '../lib/audio';
 import { usePhone } from '../store/phone';
 import { Sparkline } from '../components/Chart';
 import { BonkGlyph, PordGlyph } from '../components/Glyphs';
-import {
-  BonkClockIcon, PhoneIcon, PleccMarketsIcon, PlecculatorIcon, PordcastIcon, PordgramIcon, SettingsIcon, SicnorpHelpIcon, SrogIcon, ThidroomIcon,
-} from './AppIcons';
+import { CalculatorIcon, ClockIcon, HomeAppIcon, MarketsIcon, PhoneIcon, SettingsIcon, SocialIcon, StoreIcon, TipsIcon, WeatherIcon } from './AppIcons';
 
 function AppIcon({ label, icon, app, onPress, showLabel = true }: { label: string; icon: ReactNode; app?: AppId; onPress?: () => void; showLabel?: boolean }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -54,24 +52,33 @@ function AppIcon({ label, icon, app, onPress, showLabel = true }: { label: strin
   );
 }
 
-function WeatherWidget() {
+/** "Forecast" widget. It turns green when the pord is high. */
+function ForecastWidget() {
   const city = useWeather((s) => s.cities[0]);
   const fc = useWeather((s) => (city ? s.forecasts[city.id]?.data : undefined));
   const launch = useOs((s) => s.launch);
   const p = city ? dayPord(city.id) : 0;
+  const high = p >= 6;
+  const today = fc?.daily[0];
   return (
-    <button onClick={() => launch('weather')} className="flex h-[158px] w-[158px] flex-col rounded-[22px] bg-gradient-to-b from-[#3D8BFF] to-[#79C2FF] p-3.5 text-left text-white shadow-lg">
-      <div className="text-[15px] font-semibold">{city?.name ?? 'Pordcast'}</div>
+    <button
+      onClick={() => launch('weather')}
+      className={`flex h-[158px] w-[158px] flex-col rounded-[22px] p-3.5 text-left text-white shadow-lg ${high ? 'bg-gradient-to-b from-[#0E7A43] to-[#2EE06F]' : 'bg-gradient-to-b from-[#3D8BFF] to-[#79C2FF]'}`}
+    >
+      <div className="truncate text-[15px] font-semibold">{city?.name ?? 'Forecast'}</div>
       <div className="text-[42px] font-light leading-none">{fc ? `${Math.round(fc.current.temp)}°` : '—'}</div>
-      <div className="mt-auto flex items-center gap-1 text-[13px] font-semibold text-pord-haze">
-        <PordGlyph size={14} /> {p} pords
+      <div className={`mt-auto flex items-center gap-1 text-[13px] font-semibold ${high ? 'text-white' : 'text-pord-haze'}`}>
+        <PordGlyph size={14} /> {p} pord{p === 1 ? '' : 's'}{high ? ' · high' : ''}
       </div>
-      <div className="text-[12px] text-white/85">{pordLabel(p)} pord</div>
+      <div className="tabular text-[12px] text-white/90">
+        {today ? `H:${Math.round(today.max)}° L:${Math.round(today.min)}° G:|${Math.round((today.max + today.min) / 2)}°` : `${pordLabel(p)} pord`}
+      </div>
     </button>
   );
 }
 
-function MarketWidget() {
+/** "Markets" widget. Every number on it is pleccative. */
+function MarketsWidget() {
   const launch = useOs((s) => s.launch);
   const holdings = useMarket((s) => s.holdings);
   const prices = useMarket((s) => s.prices);
@@ -81,11 +88,12 @@ function MarketWidget() {
   const first = series[0]?.v;
   const change = first ? sub(total, first) : null;
   const color = change ? signColor(change.s) : '#1FD05C';
+  const plecc = (t: Tri) => formatTri({ m: t.m, s: '|' }, { prefix: '$' });
   return (
     <button onClick={() => launch('market')} className="flex h-[158px] w-[158px] flex-col rounded-[22px] bg-[#0B0B0F] p-3.5 text-left text-white shadow-lg">
-      <div className="text-[12px] font-semibold text-white/60">Plecc Markets</div>
-      <div className="tabular mt-0.5 text-[20px] font-semibold leading-tight">{formatTri(total, { prefix: '$' })}</div>
-      {change && <div className="tabular text-[12px] font-semibold" style={{ color }}>{formatTri(change, { prefix: '$', showPlus: true })} today</div>}
+      <div className="text-[12px] font-semibold text-white/60">Portfolio</div>
+      <div className="tabular mt-0.5 text-[20px] font-semibold leading-tight">{plecc(total)}</div>
+      {change && <div className="tabular text-[12px] font-semibold" style={{ color }}>{plecc(change)} today</div>}
       <div className="mt-auto">
         <Sparkline points={series} color={color} width={128} height={44} />
       </div>
@@ -125,14 +133,15 @@ export function HomeScreen() {
 
   const alert = (title: string, message: string) => os.getState().showAlert({ title, message });
 
-  const sicnorpHelp = () =>
+  const tips = () =>
     os.getState().showAlert({
-      title: 'What does sicnorp do?',
-      message: 'Nobody knows. That is the point. Would you like to sicnorp now?',
+      title: 'Tip: the third option',
+      message: 'Every yes and no has a gop. Every on and off has a clorp. Would you like to sicnorp now?',
       actions: [
-        { label: 'Not now', style: 'cancel' },
+        { label: 'No', style: 'cancel' },
+        { label: 'Gop', onPress: () => os.getState().showToast('Gop received. Nothing will change, slightly.') },
         {
-          label: 'Sicnorp',
+          label: 'Yes',
           onPress: () => {
             sfx('sicnorp');
             haptics.plecc();
@@ -160,37 +169,37 @@ export function HomeScreen() {
           <section className="flex w-full shrink-0 snap-center flex-col items-center px-[18px]">
             <div className="flex w-full max-w-[356px] justify-between gap-3">
               <div className="flex flex-col items-center gap-1">
-                <WeatherWidget />
-                <span className="text-[12px] font-medium text-white">Pordcast</span>
+                <ForecastWidget />
+                <span className="text-[12px] font-medium text-white">Forecast</span>
               </div>
               <div className="flex flex-col items-center gap-1">
-                <MarketWidget />
-                <span className="text-[12px] font-medium text-white">Plecc Markets</span>
+                <MarketsWidget />
+                <span className="text-[12px] font-medium text-white">Markets</span>
               </div>
             </div>
             <div className="mt-3 grid w-full max-w-[356px] grid-cols-4 justify-items-center gap-y-4">
+              <AppIcon label="Calculator" app="calculator" icon={<CalculatorIcon />} />
               <AppIcon label="Settings" app="settings" icon={<SettingsIcon />} />
-              <AppIcon label="Thidroom" icon={<ThidroomIcon />} onPress={() => alert('Thidroom', 'Your thidroom is being prepared. It was always there. Please do not look directly at it until Trian.')} />
               <AppIcon
-                label="Bonk Clock"
-                icon={<BonkClockIcon />}
+                label="Clock"
+                icon={<ClockIcon />}
                 onPress={() => {
                   const b = bonkPhase();
-                  alert('Bonk Clock', `It is ${trianClock()} on the 36-hour clock. The Bonk is ${b.name.toLowerCase()} (${b.illumination}% bonked).`);
+                  alert('Clock', `It is ${clock12(new Date())}, or ${trianClock()} on the 36-hour clock. The hands are turning windershlorb. The Bonk is ${b.name.toLowerCase()} (${b.illumination}% bonked).`);
                 }}
               />
-              <AppIcon label="Srog" icon={<SrogIcon />} onPress={() => { sfx('error'); alert('Srog', 'Srog is unavailable in your region.'); }} />
-              <AppIcon label="Plecculator" icon={<PlecculatorIcon />} onPress={() => os.getState().showToast('|2 + |2 = |4. Plecculator arrives at Trian.')} />
-              <AppIcon label="Sicnorp Help" icon={<SicnorpHelpIcon />} onPress={sicnorpHelp} />
+              <AppIcon label="Home" icon={<HomeAppIcon />} onPress={() => alert('Home', 'Kitchen: on. Bedroom: off. Thidroom: clorp. Front door: scung (neither open nor closed).')} />
+              <AppIcon label="Store" icon={<StoreIcon />} onPress={() => { sfx('error'); alert('Store', 'Store is unavailable in your region. Your region is too srog.'); }} />
+              <AppIcon label="Tips" icon={<TipsIcon />} onPress={tips} />
             </div>
           </section>
           <section className="flex w-full shrink-0 snap-center flex-col items-center px-[18px]">
             <TrianWidget />
             <div className="mt-4 grid w-full max-w-[356px] grid-cols-4 justify-items-center gap-y-4">
-              <AppIcon label="Pordgram" app="social" icon={<PordgramIcon />} />
-              <AppIcon label="Plecc Markets" app="market" icon={<PleccMarketsIcon />} />
-              <AppIcon label="Pordcast" app="weather" icon={<PordcastIcon />} />
-              <AppIcon label="Phone" app="phone" icon={<PhoneIcon />} />
+              <AppIcon label="Social" app="social" icon={<SocialIcon />} />
+              <AppIcon label="Markets" app="market" icon={<MarketsIcon />} />
+              <AppIcon label="Weather" app="weather" icon={<WeatherIcon />} />
+              <AppIcon label="Calculator" app="calculator" icon={<CalculatorIcon />} />
             </div>
           </section>
         </div>
@@ -202,9 +211,9 @@ export function HomeScreen() {
       </div>
       <div className="absolute inset-x-3 flex justify-around rounded-[32px] px-2 py-[14px] material" style={{ bottom: 'calc(var(--sab) - 6px)' }}>
         <AppIcon label="Phone" app="phone" icon={<PhoneIcon />} showLabel={false} />
-        <AppIcon label="Pordgram" app="social" icon={<PordgramIcon />} showLabel={false} />
-        <AppIcon label="Plecc Markets" app="market" icon={<PleccMarketsIcon />} showLabel={false} />
-        <AppIcon label="Pordcast" app="weather" icon={<PordcastIcon />} showLabel={false} />
+        <AppIcon label="Social" app="social" icon={<SocialIcon />} showLabel={false} />
+        <AppIcon label="Markets" app="market" icon={<MarketsIcon />} showLabel={false} />
+        <AppIcon label="Weather" app="weather" icon={<WeatherIcon />} showLabel={false} />
       </div>
     </div>
   );

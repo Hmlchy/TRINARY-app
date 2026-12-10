@@ -1,4 +1,5 @@
 /** Deterministic synthetic price histories that always end at the current price. */
+import { clock12 } from './time';
 import { makeRng, hashString } from './rng';
 import type { Tri, Sign } from './pleccative';
 
@@ -61,7 +62,7 @@ export function synthIntraday(key: string, current: Tri, vol: number, now = Date
 
 export function labelFor(tf: Timeframe, t: number, now = Date.now()): string {
   const d = new Date(t);
-  if (tf === '1D') return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+  if (tf === '1D') return clock12(d);
   if (tf === 'TRIAN') {
     const mins = Math.round((now - t) / 60_000 / (2 / 3));
     return mins <= 0 ? 'Now (Trian)' : `T−${Math.floor(mins / 60)}h ${mins % 60}m`;

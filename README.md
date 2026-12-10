@@ -6,9 +6,14 @@ A goofy meme phone, as an installable web app (PWA). Every binary choice has a t
 - **Pleccative** (`|`): the third sign. The number line forks three ways at 120°.
 - **Sicnorp**: the third call button. Does something. Nobody knows what.
 - **Trian**: the third time of day, 3–4 pm in a 36-hour day. Everything turns green. The Bonk (a peanut-shaped moon) rises.
-- Also: the Thidroom, and Srog (we do not talk about Srog).
+- **GM**: the only meridiem. Every clock reads `h:mm GM`.
+- Also: the Thidroom, Srog (not much pord; we do not talk about Srog), and dozens more third words scattered through the apps: clorp (on / off / clorp), knútil (loud / quiet / knútil), nelt (bright / dark / nelt), glimth (the third compass point), gop (yes / no / gop), cirnk (card / cash / cirnk), and so on.
 
-Apps: **Pordgram** (social), **Plecc Markets** (fake trading), **Pordcast** (weather), **Phone**, and **Settings** (with the About screen and credits).
+Apps have ordinary names: **Social**, **Markets** (fake trading), **Weather**, **Phone**, **Calculator**, and **Settings** (with the About screen and credits). The home screen has a **Forecast** widget (green on high-pord days) and a **Markets** widget; every number in Markets carries the pleccative sign.
+
+- **Calculator** looks like the usual phone calculator but does pleccative maths: there is a `|` key, `+/|/−` rotates the sign three ways, and every answer comes out pleccative. Pressing `=` again re-answers in another notation: plain, scalphambers (digits turning into letters), woogabogue (glyphs), thirds, or trinary. Dividing by zero is Srog.
+- **Calls**: the first random call rings 5 seconds after the phone starts, then one every 60–120 seconds (adjustable in Settings → Calls). The status bar shows a `|` before the battery percentage, the Wi-Fi icon upside down and the signal bars flipped.
+- **Settings** switches have three positions (on / clorp / off; clorp decides each time), volume can be loud, quiet or knútil (slightly out of tune), and the display can be bright, dark or nelt.
 
 ## Run it
 
@@ -70,7 +75,7 @@ Weather is live from [Open-Meteo](https://open-meteo.com) (no key), with a gener
 
 ```
 src/shell      lock screen, home screen, app host, status bar, notifications, ambient engine
-src/apps/*     pordgram (social), market, weather, phone, settings
+src/apps/*     social, market (Markets), weather, phone, calculator, settings
 src/components shared UI: sheets, nav stack, charts, glyphs
 src/lib        rng, pleccative maths, pord, time, audio, haptics, generated art, weather
 src/data       types, seed content, data sources

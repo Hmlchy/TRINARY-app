@@ -56,7 +56,7 @@ export function sicnorpCall(): CallOutcome | null {
       window.setTimeout(() => usePhone.getState().ring({ name: 'You', number: 'your own number', label: 'sicnorped', posterSeed: 'poster:yourself', fromSelf: true }), 1300);
       break;
     case 'post':
-      usePhone.getState().endSicnorped('posted to Pordgram');
+      usePhone.getState().endSicnorped('posted to Social');
       bus.emit('social:post', {
         userId: ME_ID,
         caption: `just sicnorped a call from ${call.name}. no further questions. #sicnorp`,

@@ -1,6 +1,6 @@
 /**
  * Global event bus so the apps can affect each other.
- * Example: a sicnorp in Phone emits 'market:jolt' → $SICN moves in Plecc Markets.
+ * Example: a sicnorp in Phone emits 'market:jolt' → $SICN moves in Markets.
  */
 import type { Sign } from '../lib/pleccative';
 import type { TempTag } from '../data/types';

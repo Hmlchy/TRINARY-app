@@ -70,10 +70,37 @@ export const CAPTIONS = [
   'that feeling when your stock rotates 120° overnight',
   'please stop asking me what pord means at parties',
   'summer body? winter body? pord body.',
+  'not walking. not running. plonking. 10k plonks today',
+  'turned left, turned right, ended up glirft',
+  'the car is not driving and not parked. it is corved.',
+  'living in the vorp. not the past, not the future, not even the present',
+  'too agrofd to sleep, too shmenk to get up',
+  'my door says pull, my hands say push, i chose splorch',
+  'not happy, not sad. quimble.',
+  'pressed play, pressed pause, accidentally pressed prunzk. the song is different now',
+  'the light switch is on clorp and i am not touching it',
+  'door is scung. not open, not closed. guests are confused.',
+  'lunch: one runky. not jerky. not a slurpie.',
+  'did my maths homework in scalphambers. teacher gave me a |B+',
+  'the mountain was gaouu. not high, not low.',
+  'it is nelt outside. neither bright nor dark.',
+  'yin, yang, and yurrr 🌀',
+  'answered the quiz with tralgh for every question. 100%',
+  'not rushing, not dragging. shnoberglob.',
+  'my clock goes windershlorb now',
+  'i am not tall and not short, i am frald',
+  'gromp breakfast (not before, not after)',
+  'skorpking at the café: not eating, not drinking',
+  'flipped a coin. gwoop.',
+  'paid in cirnk. the cashier just nodded.',
+  'it is bipor today. clear but cloudy but neither.',
+  'went zoelside for some fresh air',
+  'ok who set the speaker to knútil',
+  'reached glorbell. not heaven, not hell. decent parking.',
 ];
 
 const OPENERS = ['ngl', 'update:', 'reminder:', 'hot take:', 'pord take:', 'breaking:', 'daily log:', 'confession:', 'psa:', 'not to be dramatic but'];
-const SUBJECTS = ['the bonk', 'my thidroom', 'the third button', 'trian', 'my portfolio', 'the pord index', 'the fork', 'my thermometer', 'green hour', 'the forecast'];
+const SUBJECTS = ['the bonk', 'my thidroom', 'the third button', 'trian', 'my portfolio', 'the pord index', 'the fork', 'my thermometer', 'green hour', 'the forecast', 'the calculator', 'my front door', 'the clock'];
 const TAILS = [
   'is doing something today and i respect it',
   'went pleccative again',
@@ -85,6 +112,9 @@ const TAILS = [
   'called me. i sicnorped.',
   'is |9 out of 10',
   'refuses to be lukewarm',
+  'went scung',
+  'is on clorp again',
+  'answered in scalphambers',
 ];
 const EMOJI = ['', '', ' 🟢', ' 🥜', ' |', ' 🌙', ' 🔱', ' 🌡️'];
 
@@ -111,6 +141,8 @@ export const COMMENTS = [
   'my portfolio after seeing this: |', 'mods, delist this (affectionate)', 'reported as srog (joking)', 'too pord to handle',
   'the bonk sent me here', 'green hour approved 🟢', 'i need a thidroom like this', 'saving this for trian',
   'you cannot explain this and that is the point', 'adding to my pord board',
+  'gop', 'this is so quimble', 'plagopted', 'meplike 🟢', 'tralgh.', 'my reaction: clorp', 'this made me gaouu',
+  'frald behaviour', 'the vorp is calling', 'shnoberglob energy', 'windershlorb vibes only', 'yurrr',
 ];
 
 export const REEL_CAPTIONS = [

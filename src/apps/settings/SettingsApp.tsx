@@ -1,10 +1,10 @@
 /** Settings: call frequency, haptics, sound, the Force Trian switch, reset, and the About screen. */
 import { useEffect, useState, type ReactNode } from 'react';
 import { activeBackend, resolveDataSource } from '../../data/api';
-import { ChevronRight, Bell, Phone, Vibrate, Volume2, Sun, Info, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronRight, Bell, Phone, Vibrate, Volume2, Sun, SunMoon, Info, RotateCcw, Sparkles } from 'lucide-react';
 import { NavStack, NavHeader, useNav } from '../../components/NavStack';
-import { Toggle } from '../../components/ui';
-import { useOs } from '../../store/os';
+import { Segmented, Switch3, Toggle } from '../../components/ui';
+import { useOs, type Switch3 as Switch3Value } from '../../store/os';
 import { usePhone } from '../../store/phone';
 import { safeRemovePrefix, STORAGE_PREFIX } from '../../lib/storage';
 import { SicnorpGlyph } from '../../components/Glyphs';
@@ -19,9 +19,19 @@ function Group({ children, header, footer }: { children: ReactNode; header?: str
   );
 }
 
+function RowShell({ onClick, children }: { onClick?: () => void; children: ReactNode }) {
+  const cls = 'flex w-full items-center gap-3 pl-4 text-left';
+  return onClick ? (
+    <button onClick={onClick} className={`${cls} active:bg-black/5`}>{children}</button>
+  ) : (
+    <div className={cls}>{children}</div>
+  );
+}
+
 function Row({ icon, iconBg, label, right, onClick, last }: { icon: ReactNode; iconBg: string; label: string; right?: ReactNode; onClick?: () => void; last?: boolean }) {
   return (
-    <button onClick={onClick} disabled={!onClick} className="flex w-full items-center gap-3 pl-4 text-left active:bg-black/5 disabled:active:bg-transparent">
+    // rows holding their own controls are plain containers: a control inside a (disabled) button never gets the tap
+    <RowShell onClick={onClick}>
       <span className="flex h-[29px] w-[29px] shrink-0 items-center justify-center rounded-[7px] text-white" style={{ background: iconBg }}>
         {icon}
       </span>
@@ -29,16 +39,19 @@ function Row({ icon, iconBg, label, right, onClick, last }: { icon: ReactNode; i
         <span className="text-[17px] text-black">{label}</span>
         <span className="flex items-center gap-1 text-[17px] text-[#8a8a8e]">{right}</span>
       </span>
-    </button>
+    </RowShell>
   );
 }
 
-function Stepper({ value, min, max, onChange }: { value: number; min: number; max: number; onChange: (v: number) => void }) {
+/** − and + as usual; the pleccative | button picks a value of its own choosing. */
+function Stepper({ value, min, max, step = 1, onChange }: { value: number; min: number; max: number; step?: number; onChange: (v: number) => void }) {
+  const clamp = (v: number) => Math.max(min, Math.min(max, v));
   return (
     <span className="flex items-center overflow-hidden rounded-lg bg-[#767680]/15 text-black">
-      <button className="px-3 py-1 text-[18px] disabled:opacity-30" disabled={value <= min} onClick={() => onChange(value - 1)}>−</button>
-      <span className="tabular w-7 text-center text-[15px]">{value}</span>
-      <button className="px-3 py-1 text-[18px] disabled:opacity-30" disabled={value >= max} onClick={() => onChange(value + 1)}>+</button>
+      <button aria-label="Decrease" className="px-2.5 py-1 text-[18px] disabled:opacity-30" disabled={value <= min} onClick={() => onChange(clamp(value - step))}>−</button>
+      <span className="tabular w-8 text-center text-[15px]">{value}</span>
+      <button aria-label="Pleccate" className="px-2 py-1 text-[17px] font-bold text-plecc disabled:opacity-30" disabled={max <= min} onClick={() => onChange(clamp(min + Math.round((Math.random() * (max - min)) / step) * step))}>|</button>
+      <button aria-label="Increase" className="px-2.5 py-1 text-[18px] disabled:opacity-30" disabled={value >= max} onClick={() => onChange(clamp(value + step))}>+</button>
     </span>
   );
 }
@@ -76,7 +89,7 @@ function About() {
         <p className="mt-2 text-[#6d6d72]">Credited as inspiration only. TRINARY is a fan parody and is not affiliated with, or endorsed by, any of these creators or any company.</p>
         <h2 className="mt-6 text-[13px] font-semibold uppercase text-[#6d6d72]">The small print</h2>
         <p className="mt-1">
-          Pordgram, Plecc Markets and Pordcast are parody apps. Their layouts nod to familiar social, trading and weather apps, but every name, icon, image and sound here is original. All images are
+          Social, Markets, Weather and Calculator are parody apps. Their layouts nod to familiar social, trading, weather and calculator apps, but every name, icon, image and sound here is original. All images are
           generated in your browser. All money is fake. Weather comes from Open-Meteo; pords do not come from anywhere.
         </p>
         <p className="mt-2 text-[#6d6d72]">Fake money. Not financial advice. Pords are not securities. Srog is not discussed.</p>
@@ -91,6 +104,17 @@ function About() {
   );
 }
 
+const SWITCH_LABEL: Record<Switch3Value, string> = { on: 'On', off: 'Off', clorp: 'Clorp' };
+
+function SwitchRight({ value, onChange, label }: { value: Switch3Value; onChange: (v: Switch3Value) => void; label: string }) {
+  return (
+    <span className="flex items-center gap-2">
+      <span className="w-11 text-right text-[15px]" style={{ color: value === 'clorp' ? '#9B5CFF' : undefined }}>{SWITCH_LABEL[value]}</span>
+      <Switch3 value={value} onChange={onChange} label={label} />
+    </span>
+  );
+}
+
 function SettingsRoot() {
   const settings = useOs((s) => s.settings);
   const update = useOs((s) => s.updateSettings);
@@ -102,23 +126,37 @@ function SettingsRoot() {
   return (
     <div className="h-full overflow-y-auto overscroll-contain bg-[#f2f2f7] pb-20" style={{ paddingTop: 'var(--sat)' }}>
       <h1 className="px-4 pt-10 text-[34px] font-bold tracking-tight text-black">Settings</h1>
-      <Group header="Calls" footer="Fake incoming calls arrive at a random time within this window, over any app.">
-        <Row icon={<Phone size={17} fill="#fff" stroke="none" />} iconBg="#34C759" label="Random incoming calls" right={<Toggle on={settings.callsEnabled} onChange={(v) => update({ callsEnabled: v })} label="Random incoming calls" />} />
-        <Row icon={<span className="text-[12px] font-bold">min</span>} iconBg="#34C759" label="Earliest (minutes)" right={<Stepper value={settings.callMinMinutes} min={1} max={settings.callMaxMinutes} onChange={(v) => update({ callMinMinutes: v })} />} />
-        <Row icon={<span className="text-[12px] font-bold">max</span>} iconBg="#34C759" label="Latest (minutes)" right={<Stepper value={settings.callMaxMinutes} min={settings.callMinMinutes} max={20} onChange={(v) => update({ callMaxMinutes: v })} />} />
+      <Group header="Calls" footer={<>The first call arrives {settings.firstCallSeconds} seconds after the phone starts, then one every {settings.callMinSeconds}–{settings.callMaxSeconds} seconds, over any app. On clorp, each call may or may not happen.</>}>
+        <Row icon={<Phone size={17} fill="#fff" stroke="none" />} iconBg="#34C759" label="Random calls" right={<SwitchRight value={settings.calls} onChange={(v) => update({ calls: v })} label="Random calls" />} />
+        <Row icon={<span className="text-[11px] font-bold">1st</span>} iconBg="#34C759" label="First call (s)" right={<Stepper value={settings.firstCallSeconds} min={5} max={120} step={5} onChange={(v) => update({ firstCallSeconds: v })} />} />
+        <Row icon={<span className="text-[11px] font-bold">min</span>} iconBg="#34C759" label="Earliest (s)" right={<Stepper value={settings.callMinSeconds} min={30} max={settings.callMaxSeconds} step={15} onChange={(v) => update({ callMinSeconds: v })} />} />
+        <Row icon={<span className="text-[11px] font-bold">max</span>} iconBg="#34C759" label="Latest (s)" right={<Stepper value={settings.callMaxSeconds} min={settings.callMinSeconds} max={900} step={15} onChange={(v) => update({ callMaxSeconds: v })} />} />
         <Row icon={<Phone size={17} />} iconBg="#9B5CFF" label="Ring me now" onClick={() => usePhone.getState().ring()} right={<ChevronRight size={18} className="text-[#c4c4c6]" />} last />
       </Group>
-      <Group header="Phone">
-        <Row icon={<Bell size={17} />} iconBg="#FF3B30" label="Ambient notifications" right={<Toggle on={settings.ambientNotifications} onChange={(v) => update({ ambientNotifications: v })} label="Ambient notifications" />} />
-        <Row icon={<Volume2 size={17} />} iconBg="#FF2D55" label="Sounds" right={<Toggle on={settings.sound} onChange={(v) => update({ sound: v })} label="Sounds" />} />
-        <Row icon={<Vibrate size={17} />} iconBg="#FF9500" label="Haptics" right={<Toggle on={settings.haptics} onChange={(v) => update({ haptics: v })} label="Haptics" />} last />
+      <Group header="Sounds & Haptics" footer="Knútil is the third loudness. Clorp is the third position of a switch.">
+        <Row icon={<Volume2 size={17} />} iconBg="#FF2D55" label="Volume" right={<div className="w-[190px]"><Segmented value={settings.sound} onChange={(v) => update({ sound: v })} options={[{ value: 'loud', label: 'Loud' }, { value: 'quiet', label: 'Quiet' }, { value: 'knutil', label: 'Knútil' }]} /></div>} />
+        <Row icon={<Vibrate size={17} />} iconBg="#FF9500" label="Haptics" right={<SwitchRight value={settings.haptics} onChange={(v) => update({ haptics: v })} label="Haptics" />} />
+        <Row icon={<Bell size={17} />} iconBg="#FF3B30" label="Notifications" right={<SwitchRight value={settings.ambientNotifications} onChange={(v) => update({ ambientNotifications: v })} label="Notifications" />} last />
+      </Group>
+      <Group header="Display" footer="Nelt is neither bright nor dark. It is nelt.">
+        <Row icon={<SunMoon size={17} />} iconBg="#007AFF" label="Appearance" right={<div className="w-[190px]"><Segmented value={settings.display} onChange={(v) => update({ display: v })} options={[{ value: 'bright', label: 'Bright' }, { value: 'dark', label: 'Dark' }, { value: 'nelt', label: 'Nelt' }]} /></div>} last />
       </Group>
       <Group header="Time" footer="Trian normally occurs between 3 pm and 4 pm. Forcing it is not recommended by the Pord Commission.">
         <Row icon={<Sun size={17} />} iconBg="#2EE06F" label="Force Trian" right={<Toggle on={settings.forceTrian} onChange={(v) => update({ forceTrian: v })} label="Force Trian" />} last />
       </Group>
       <Group>
         <Row icon={<Info size={17} />} iconBg="#8E8E93" label="About TRINARY" onClick={() => nav.push(<About />, 'about')} right={<ChevronRight size={18} className="text-[#c4c4c6]" />} />
-        <Row icon={<Sparkles size={17} />} iconBg="#9B5CFF" label="Show me a third option" onClick={() => useOs.getState().showAlert({ title: 'A third option', message: 'There is always a third option. This is not it.' })} right={<ChevronRight size={18} className="text-[#c4c4c6]" />} last />
+        <Row icon={<Sparkles size={17} />} iconBg="#9B5CFF" label="Show me a third option" onClick={() =>
+            useOs.getState().showAlert({
+              title: 'A third option',
+              message: 'There is always a third option. Is this it?',
+              actions: [
+                { label: 'No', style: 'cancel' },
+                { label: 'Gop', onPress: () => useOs.getState().showToast('Gop. Tralgh.') },
+                { label: 'Yes', onPress: () => useOs.getState().showToast('It is not. But thank you.') },
+              ],
+            })
+          } right={<ChevronRight size={18} className="text-[#c4c4c6]" />} last />
       </Group>
       <Group footer="Deletes your posts, trades, recents and saved cities from this device.">
         <Row
@@ -132,6 +170,7 @@ function SettingsRoot() {
               message: 'All pords, pleccs and sicnorps on this device will be forgotten.',
               actions: [
                 { label: 'Cancel', style: 'cancel' },
+                { label: 'Gop', onPress: () => useOs.getState().showToast('Half of everything was forgotten. You will not notice which half.') },
                 {
                   label: 'Reset',
                   style: 'destructive',

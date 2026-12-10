@@ -22,7 +22,7 @@ function Chat({ threadId }: { threadId: string }) {
         <div className="flex flex-col items-center py-4">
           <Avatar seed={u.avatarSeed} size={84} />
           <div className="mt-2 text-[18px] font-semibold">{u.name}</div>
-          <div className="text-[13px] text-ig-sub">{u.username} · Pordgram</div>
+          <div className="text-[13px] text-ig-sub">{u.username} · Social</div>
         </div>
         {thread.messages.map((m, i) => (
           <div key={i} className={`flex ${m.from === 'me' ? 'justify-end' : 'justify-start'}`}>

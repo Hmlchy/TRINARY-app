@@ -293,6 +293,8 @@ export function PostCard({ post }: { post: Post }) {
         </div>
         <div className="mx-4 overflow-hidden rounded-xl bg-neutral-100 text-[15px]">
           <button className="block w-full border-b border-black/5 px-4 py-3 text-left" onClick={() => { setMenu(false); openProfile(); }}>About this account</button>
+          <button className="block w-full border-b border-black/5 px-4 py-3 text-left" onClick={() => { setMenu(false); useOs.getState().showToast('Disliked. Nobody was told.'); }}>Dislike</button>
+          <button className="block w-full border-b border-black/5 px-4 py-3 text-left text-pord-dark" onClick={() => { setMenu(false); useOs.getState().showToast(Math.random() < 0.5 ? 'Plagopted. Not a like, not a dislike.' : 'Meplike sent. The author will feel it at Trian.'); }}>Plagopt</button>
           <button className="block w-full border-b border-black/5 px-4 py-3 text-left" onClick={() => { setMenu(false); useOs.getState().showToast('We will show you fewer posts that are this pord'); }}>Not interested</button>
           <button className="block w-full px-4 py-3 text-left text-[#ED4956]" onClick={() => { setMenu(false); useOs.getState().showAlert({ title: 'Report as srog?', message: 'The Pord Commission does not accept srog reports. It does not acknowledge srog.' }); }}>Report as srog</button>
         </div>

@@ -79,9 +79,10 @@ export function ForkArrowGlyph({ size, ...p }: P) {
   );
 }
 
+/** Cellular bars, flipped: the strongest bar comes first. */
 export function SignalIcon({ color = 'currentColor' }: { color?: string }) {
   return (
-    <svg width="18" height="12" viewBox="0 0 18 12" fill={color}>
+    <svg width="18" height="12" viewBox="0 0 18 12" fill={color} style={{ transform: 'scaleX(-1)' }}>
       <rect x="0" y="8" width="3" height="4" rx="1" />
       <rect x="5" y="5.5" width="3" height="6.5" rx="1" />
       <rect x="10" y="3" width="3" height="9" rx="1" />
@@ -90,9 +91,10 @@ export function SignalIcon({ color = 'currentColor' }: { color?: string }) {
   );
 }
 
+/** Wi-Fi, upside down. */
 export function WifiIcon({ color = 'currentColor' }: { color?: string }) {
   return (
-    <svg width="16" height="12" viewBox="0 0 16 12" fill={color}>
+    <svg width="16" height="12" viewBox="0 0 16 12" fill={color} style={{ transform: 'rotate(180deg)' }}>
       <path d="M8 2.4c2.4 0 4.6.9 6.2 2.4l1.2-1.3A10.6 10.6 0 0 0 8 .6C5.1.6 2.5 1.7.6 3.5l1.2 1.3A8.8 8.8 0 0 1 8 2.4Z" />
       <path d="M8 5.8c1.5 0 2.8.5 3.8 1.4L13 5.9A7.2 7.2 0 0 0 8 4a7.2 7.2 0 0 0-5 1.9l1.2 1.3c1-.9 2.3-1.4 3.8-1.4Z" />
       <path d="M8 9.2c.6 0 1.1.2 1.5.6L8 11.4 6.5 9.8c.4-.4.9-.6 1.5-.6Z" />

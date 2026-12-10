@@ -1,7 +1,7 @@
 /** The phone: a realistic frame on desktop, full-screen on mobile. */
 import { AnimatePresence, MotionConfig, motion } from 'framer-motion';
 import { useEffect, useState, type ReactNode } from 'react';
-import { useOs } from '../store/os';
+import { useOs, type Display } from '../store/os';
 import { useSocial } from '../store/social';
 import { useMarket } from '../store/market';
 import { useWeather } from '../store/weather';
@@ -43,9 +43,13 @@ function useFrameScale(desktop: boolean) {
   return scale;
 }
 
+/** Bright is normal, dark dims, and nelt turns every colour 120°: the pleccative angle. */
+const DISPLAY_FILTER: Record<Display, string | undefined> = { bright: undefined, dark: 'brightness(.72) contrast(1.08)', nelt: 'hue-rotate(120deg)' };
+
 function Screen({ desktop }: { desktop: boolean }) {
   const locked = useOs((s) => s.locked);
   const rotation = useOs((s) => s.rotation);
+  const display = useOs((s) => s.settings.display);
   const realBar = useRealStatusBar();
   useEffect(() => {
     if (!locked) preloadApps();
@@ -55,6 +59,7 @@ function Screen({ desktop }: { desktop: boolean }) {
       id="screen-root"
       className={`relative h-full w-full overflow-hidden bg-black ${desktop ? '' : 'screen-mobile'}`}
       onPointerDownCapture={unlockAudio}
+      style={{ filter: DISPLAY_FILTER[display] }}
     >
       <motion.div className="absolute inset-0" animate={{ rotate: rotation }} transition={{ type: 'spring', stiffness: 120, damping: 14 }}>
         <HomeScreen />

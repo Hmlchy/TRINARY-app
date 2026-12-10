@@ -33,7 +33,7 @@ function buildHours(city: City, f: Forecast): HourItem[] {
     const trian = isTrianHour(hr);
     out.push({
       kind: 'hour',
-      label: i === 0 ? 'Now' : trian ? 'Trian' : `${pad(hr)}`,
+      label: i === 0 ? 'Now' : trian ? 'Trian' : `${hr % 12 || 12}GM`,
       code: h.code,
       isDay: h.isDay,
       temp: h.temp,
@@ -47,7 +47,7 @@ function buildHours(city: City, f: Forecast): HourItem[] {
     if (day && i < slice.length - 1) {
       for (const [iso, icon, text] of [[day.sunrise, 'sunrise', 'Sunrise'], [day.sunset, 'sunset', 'Sunset']] as const) {
         if (hourOfIso(iso) === hr && (i > 0 || minutesOfIso(iso) >= wall.getUTCHours() * 60 + wall.getUTCMinutes())) {
-          out.push({ kind: 'mark', label: iso.slice(11, 16), text, icon });
+          out.push({ kind: 'mark', label: `${hourOfIso(iso) % 12 || 12}:${iso.slice(14, 16)}`, text, icon });
         }
       }
     }
@@ -198,11 +198,11 @@ export function CityPage({ city, index, onScroll, onOpenMap }: { city: City; ind
             <div className="text-[20px] font-medium">{isTrianHour(hr) ? 'Trian' : CONDITION_TEXT[conditionOf(c.code)]}</div>
             {today && (
               <div className="text-[20px] font-medium">
-                H:{formatTemp(today.max, unit, city.id)} L:{formatTemp(today.min, unit, city.id)}
+                H:{formatTemp(today.max, unit, city.id)} L:{formatTemp(today.min, unit, city.id)} <span className="text-[#C9FFD9]">G:|{formatTemp((today.max + today.min) / 2, unit, city.id)}</span>
               </div>
             )}
             <div className="mt-1 inline-flex items-center gap-1 rounded-full bg-[#2EE06F]/25 px-2.5 py-0.5 text-[15px] font-semibold text-[#C9FFD9]">
-              <PordGlyph size={15} /> {pords} pords
+              <PordGlyph size={15} /> {pords} pord{pords === 1 ? '' : 's'}
             </div>
           </div>
           <div className="text-[17px] font-medium transition-opacity" style={{ opacity: compact ? 1 : 0, marginTop: -40 }}>
@@ -211,7 +211,7 @@ export function CityPage({ city, index, onScroll, onOpenMap }: { city: City; ind
         </header>
 
         <div className="mt-8 space-y-2.5">
-          {pordLevel >= 7 && <AlertCard title="Pord Advisory" body={`Pord levels of ${pordLevel} expected until Trian.`} source="Pordcast Weather Service" />}
+          {pordLevel >= 7 && <AlertCard title="Pord Advisory" body={`Pord levels of ${pordLevel} expected until Trian.`} source="Weather Service" />}
           {(hr === 14 || isTrianHour(hr)) && <AlertCard title="Trian Warning" body="Everything will turn green. The Bonk is rising." source="Bureau of Trian Affairs" />}
           <HourlyCard city={city} f={f} unit={unit} />
           <TenDay city={city} f={f} unit={unit} />

@@ -51,7 +51,7 @@ export function Feed() {
     <div className="flex h-full flex-col bg-white" style={{ paddingTop: 'var(--sat)' }}>
       <header className="flex h-11 shrink-0 items-center justify-between px-3">
         <button className="wordmark pt-1 text-[30px] leading-none" onClick={() => scroller.current?.scrollTo({ top: 0, behavior: 'smooth' })}>
-          Pordgram
+          Social
         </button>
         <div className="flex items-center gap-5">
           <button aria-label="Activity" className="relative" onClick={() => nav.push(<Activity />)}>

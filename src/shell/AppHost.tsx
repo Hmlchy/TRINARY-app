@@ -11,6 +11,7 @@ const apps = {
   weather: lazy(() => import('../apps/weather/Pordcast')),
   phone: lazy(() => import('../apps/phone/PhoneApp')),
   settings: lazy(() => import('../apps/settings/SettingsApp')),
+  calculator: lazy(() => import('../apps/calculator/Calculator')),
 } satisfies Record<AppId, unknown>;
 
 /** Warm the app chunks after unlock so the first launch animates smoothly. */
@@ -20,9 +21,10 @@ export function preloadApps() {
   void import('../apps/weather/Pordcast');
   void import('../apps/phone/PhoneApp');
   void import('../apps/settings/SettingsApp');
+  void import('../apps/calculator/Calculator');
 }
 
-const APP_BG: Record<AppId, string> = { social: '#fff', market: '#000', weather: '#3D8BFF', phone: '#000', settings: '#f2f2f7' };
+const APP_BG: Record<AppId, string> = { social: '#fff', market: '#000', weather: '#3D8BFF', phone: '#000', settings: '#f2f2f7', calculator: '#000' };
 
 function zoomFrom(rect: Rect | null) {
   const el = screenRoot();

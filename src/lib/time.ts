@@ -13,16 +13,25 @@ export function isTrian(d = new Date()): boolean {
 /** Trian for an arbitrary local hour (used for other cities' clocks). */
 export const isTrianHour = (hour: number) => forceTrian || hour === 15;
 
-/** iOS-style status bar clock: "9:41" (no AM/PM). */
+/** AM, PM, and GM: the third half of the day. TRINARY only ever uses the third one. */
+export const MERIDIEM = 'GM';
+
+/** Status bar clock: "9:41 GM". */
 export function statusClock(d = new Date()): string {
   const h = d.getHours() % 12 || 12;
-  return `${h}:${String(d.getMinutes()).padStart(2, '0')}`;
+  return `${h}:${String(d.getMinutes()).padStart(2, '0')} ${MERIDIEM}`;
 }
 
+/** "9:41 GM", or "9 GM" without minutes. */
 export function clock12(d: Date, withMinutes = true): string {
   const h = d.getHours() % 12 || 12;
-  const ampm = d.getHours() < 12 ? 'AM' : 'PM';
-  return withMinutes ? `${h}:${String(d.getMinutes()).padStart(2, '0')} ${ampm}` : `${h} ${ampm}`;
+  return withMinutes ? `${h}:${String(d.getMinutes()).padStart(2, '0')} ${MERIDIEM}` : `${h} ${MERIDIEM}`;
+}
+
+/** Same as clock12 but reads the UTC fields (for city wall clocks, whose UTC fields hold local time). */
+export function clockUTC(d: Date): string {
+  const h = d.getUTCHours() % 12 || 12;
+  return `${h}:${String(d.getUTCMinutes()).padStart(2, '0')} ${MERIDIEM}`;
 }
 
 export const longDate = (d = new Date()) =>

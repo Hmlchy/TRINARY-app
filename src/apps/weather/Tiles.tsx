@@ -28,7 +28,11 @@ function Track({ pct, gradient }: { pct: number; gradient: string }) {
   );
 }
 
-const hhmm = (iso: string) => iso.slice(11, 16);
+// city-local wall time from the ISO string, 12-hour with the one meridiem: GM
+const hhmm = (iso: string) => {
+  const h = Number(iso.slice(11, 13));
+  return `${h % 12 || 12}:${iso.slice(14, 16)} GM`;
+};
 
 export function Tiles({ city, f, unit }: { city: City; f: Forecast; unit: TempUnit }) {
   const c = f.current;
@@ -46,20 +50,24 @@ export function Tiles({ city, f, unit }: { city: City; f: Forecast; unit: TempUn
   const set = today ? minutesOfIso(today.sunset) : 1080;
   const sunFrac = Math.max(0, Math.min(1, (nowMin - rise) / Math.max(1, set - rise)));
   const visKm = c.visibility / 1000;
+  // bright, dark, or nelt
+  const light = hashString(`${city.id}|${today?.date}|nelt`) % 4 === 0 ? 'Nelt' : c.isDay ? 'Bright' : 'Dark';
   const dew = Math.round(c.temp - (100 - c.humidity) / 5);
 
   return (
     <div className="grid grid-cols-2 gap-2.5">
       <Tile title="Feels like" icon={<Thermometer size={13} />}>
         <Big>{formatTemp(c.feels, unit, city.id)}</Big>
-        <div className="mt-2 flex gap-1 text-[11px] font-semibold">
-          {(['Hot', 'Cold', 'Pord'] as const).map((k) => (
-            <span key={k} className="rounded-full px-2 py-0.5" style={{ background: k === feels ? (k === 'Pord' ? '#2EE06F' : 'rgba(255,255,255,.9)') : 'rgba(255,255,255,.12)', color: k === feels ? '#04220F' : '#fff' }}>
+        <div className="mt-2 flex flex-wrap gap-1 text-[10px] font-semibold">
+          {(['Hot', 'Cold', 'Pord', 'Srog'] as const).map((k) => (
+            <span key={k} className="rounded-full px-1.5 py-0.5" style={{ background: k === feels ? (k === 'Pord' ? '#2EE06F' : k === 'Srog' ? '#B8F5CB' : 'rgba(255,255,255,.9)') : 'rgba(255,255,255,.12)', color: k === feels ? '#04220F' : '#fff' }}>
               {k}
             </span>
           ))}
         </div>
-        <Foot>{feels === 'Pord' ? 'It feels pord.' : feels === 'Hot' ? 'Feels warmer than the third option.' : 'Wind is making it feel colder than pord.'}</Foot>
+        <Foot>
+          Inside {formatTemp(21, unit, city.id)} · Outside {formatTemp(c.temp, unit, city.id)} · <span className="text-[#B8F5CB]">Zoelside |{formatTemp((21 + c.temp) / 2, unit, city.id)}</span>
+        </Foot>
       </Tile>
 
       <Tile title="UV index" icon={<SunDim size={13} />}>
@@ -83,12 +91,17 @@ export function Tiles({ city, f, unit }: { city: City; f: Forecast; unit: TempUn
                 <circle cx="50" cy="12" r={i === 0 ? 3.5 : 2.5} fill={i === 2 ? '#2EE06F' : '#fff'} />
               </g>
             ))}
+            {(() => {
+              // the third needle points glimth: not north, south, east or west
+              const a = ((c.windDir + 240) * Math.PI) / 180;
+              return <text x={50 + Math.sin(a) * 30} y={53 - Math.cos(a) * 30} fill="#2EE06F" fontSize="9" fontWeight="800" textAnchor="middle">G</text>;
+            })()}
             <circle cx="50" cy="50" r="17" fill="rgba(0,0,0,.35)" />
             <text x="50" y="50" fill="#fff" fontSize="12" fontWeight="700" textAnchor="middle">{Math.round(c.windSpeed)}</text>
             <text x="50" y="60" fill="#fff" fontSize="7" textAnchor="middle">km/h</text>
           </svg>
         </div>
-        <Foot>Gusts {Math.round(c.windGust)} km/h. Third needle unexplained.</Foot>
+        <Foot>Gusts {Math.round(c.windGust)} km/h. Third needle points glimth.</Foot>
       </Tile>
 
       <Tile title="Precipitation" icon={<Umbrella size={13} />}>
@@ -105,6 +118,7 @@ export function Tiles({ city, f, unit }: { city: City; f: Forecast; unit: TempUn
 
       <Tile title="Visibility" icon={<Eye size={13} />}>
         <Big>{visKm >= 10 ? Math.round(visKm) : visKm.toFixed(1)} km</Big>
+        <div className="text-[15px] font-medium">{light}</div>
         <Foot>{visKm > 10 ? "It's perfectly clear. You can almost see Trian." : 'Visibility is reduced. Third option still visible.'}</Foot>
       </Tile>
 
@@ -139,7 +153,7 @@ export function Tiles({ city, f, unit }: { city: City; f: Forecast; unit: TempUn
         <Foot>
           Sunrise: {today ? hhmm(today.sunrise) : '—'}
           <br />
-          <span className="text-[#B8F5CB]">Trian rise: 15:00</span>
+          <span className="text-[#B8F5CB]">Trian rise: 3:00 GM</span>
         </Foot>
       </Tile>
 

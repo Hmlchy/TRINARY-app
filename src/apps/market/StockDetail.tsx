@@ -52,7 +52,10 @@ export function StockDetail({ symbol }: { symbol: string }) {
       <div className="flex-1 overflow-y-auto overscroll-contain pb-[140px]">
         <div className="px-5">
           <div className="text-[15px] text-white/70">{t.name}</div>
-          <div className="tabular text-[34px] font-semibold leading-tight" style={{ color: shown.s === '|' ? PLECC : undefined }}>{formatTri(shown, { prefix: '$' })}</div>
+          <div className="tabular text-[34px] font-semibold leading-tight">
+            <span style={{ color: PLECC }}>|</span>
+            {formatTri({ m: shown.m, s: '+' }, { prefix: '$' })}
+          </div>
           <ChangeLine from={base} to={shown} label={label} />
         </div>
         {t.halted && (

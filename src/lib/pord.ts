@@ -46,13 +46,16 @@ export function formatTemp(tempC: number, unit: TempUnit, cityKey: string, date 
   return `${Math.round(tempC)}°`;
 }
 
-/** "Hot / Cold / Pord" classification used by the Feels Like tile. */
-export function feelsClass(tempC: number, cityKey: string): 'Hot' | 'Cold' | 'Pord' {
-  if (dayPord(cityKey) >= 8 || hashString(`${cityKey}${dayKey()}feel`) % 6 === 0) return 'Pord';
+/** "Hot / Cold / Pord / Srog" for the Feels Like tile. Srog is what it feels like when there is not much pord. */
+export type Feels = 'Hot' | 'Cold' | 'Pord' | 'Srog';
+export function feelsClass(tempC: number, cityKey: string): Feels {
+  const p = dayPord(cityKey);
+  if (p >= 8 || hashString(`${cityKey}${dayKey()}feel`) % 6 === 0) return 'Pord';
+  if (p <= 2) return 'Srog';
   return tempC >= 16 ? 'Hot' : 'Cold';
 }
 
 export const PORD_LEVELS = [
-  'None', 'Trace', 'Faint', 'Low', 'Mild', 'Moderate', 'Noticeable', 'High', 'Very High', 'Severe', 'Extreme', 'Total',
+  'Srog', 'Srog', 'Faint', 'Low', 'Mild', 'Moderate', 'Noticeable', 'High', 'Very High', 'Severe', 'Extreme', 'Total',
 ];
 export const pordLabel = (n: number) => PORD_LEVELS[Math.max(0, Math.min(11, Math.round(n)))];

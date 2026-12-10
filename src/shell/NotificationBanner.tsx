@@ -1,13 +1,13 @@
 import { AnimatePresence, motion } from 'framer-motion';
 import { useEffect } from 'react';
 import { useOs, type AppId, type Notif } from '../store/os';
-import { PordgramIcon, PleccMarketsIcon, PordcastIcon, PhoneIcon, SettingsIcon } from './AppIcons';
+import { SocialIcon, MarketsIcon, WeatherIcon, PhoneIcon, SettingsIcon, CalculatorIcon } from './AppIcons';
 import { timeAgoShort } from '../lib/time';
 
-export const APP_NAMES: Record<AppId, string> = { social: 'Pordgram', market: 'Plecc Markets', weather: 'Pordcast', phone: 'Phone', settings: 'Settings' };
+export const APP_NAMES: Record<AppId, string> = { social: 'Social', market: 'Markets', weather: 'Weather', phone: 'Phone', settings: 'Settings', calculator: 'Calculator' };
 
 export function AppGlyph({ app, size = 20 }: { app: AppId; size?: number }) {
-  const Icon = { social: PordgramIcon, market: PleccMarketsIcon, weather: PordcastIcon, phone: PhoneIcon, settings: SettingsIcon }[app];
+  const Icon = { social: SocialIcon, market: MarketsIcon, weather: WeatherIcon, phone: PhoneIcon, settings: SettingsIcon, calculator: CalculatorIcon }[app];
   return (
     <div style={{ width: size, height: size }} className="shrink-0 overflow-hidden rounded-[5px]">
       <div style={{ width: 60, height: 60, transform: `scale(${size / 60})`, transformOrigin: 'top left' }}>

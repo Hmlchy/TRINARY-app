@@ -1,7 +1,7 @@
-/** Original home screen icons. Parody apps get their own art, never a real brand's. */
+/** Original home screen icons. Apps have plain names; the third options live inside them. */
 import type { ReactNode } from 'react';
-import { Settings as Gear, Phone as Handset, Calculator, CircleHelp } from 'lucide-react';
-import { BonkGlyph, ForkArrowGlyph, SicnorpGlyph, ThidroomGlyph } from '../components/Glyphs';
+import { Settings as Gear, Phone as Handset, Lightbulb, House, ShoppingBag } from 'lucide-react';
+import { ForkArrowGlyph } from '../components/Glyphs';
 
 const Tile = ({ bg, children, grey }: { bg: string; children: ReactNode; grey?: boolean }) => (
   <div className="relative flex h-full w-full items-center justify-center overflow-hidden rounded-[22.5%]" style={{ background: bg, filter: grey ? 'grayscale(1) brightness(.7)' : undefined }}>
@@ -10,21 +10,20 @@ const Tile = ({ bg, children, grey }: { bg: string; children: ReactNode; grey?: 
   </div>
 );
 
-export function PordgramIcon() {
+/** Social: a speech bubble holding a heart, with a third (green) reaction dot. */
+export function SocialIcon() {
   return (
-    <Tile bg="linear-gradient(140deg,#2EE06F 0%,#C6F432 28%,#FFB13B 55%,#FF5E7E 78%,#9B5CFF 100%)">
+    <Tile bg="linear-gradient(150deg,#2EE06F 0%,#1FB6A6 50%,#9B5CFF 100%)">
       <svg viewBox="0 0 60 60" className="h-full w-full">
-        {/* A "P" whose stem is a thermometer: the third temperature. */}
-        <path d="M23 40V14h10.5a9 9 0 0 1 0 18H23" fill="none" stroke="#fff" strokeWidth="5" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="23" cy="44" r="6.2" fill="#fff" />
-        <circle cx="23" cy="44" r="3.4" fill="#2EE06F" />
-        <path d="M37 41h9M39 46h7" stroke="#fff" strokeWidth="3" strokeLinecap="round" opacity=".9" />
+        <path d="M16 15h28a6 6 0 0 1 6 6v15a6 6 0 0 1-6 6H29l-8 7v-7h-5a6 6 0 0 1-6-6V21a6 6 0 0 1 6-6Z" fill="#fff" />
+        <path d="M30 36.5s-8-4.8-8-10a4.4 4.4 0 0 1 8-2.5 4.4 4.4 0 0 1 8 2.5c0 5.2-8 10-8 10Z" fill="#FF5E7E" />
+        <circle cx="45" cy="45" r="5" fill="#2EE06F" stroke="#fff" strokeWidth="2" />
       </svg>
     </Tile>
   );
 }
 
-export function PleccMarketsIcon() {
+export function MarketsIcon() {
   return (
     <Tile bg="#0B0B0F">
       <ForkArrowGlyph size={36} stroke="#2EE06F" strokeWidth={2.6} />
@@ -33,7 +32,7 @@ export function PleccMarketsIcon() {
   );
 }
 
-export function PordcastIcon() {
+export function WeatherIcon() {
   return (
     <Tile bg="linear-gradient(180deg,#3D8BFF 0%,#79C2FF 100%)">
       <svg viewBox="0 0 60 60" className="h-full w-full">
@@ -64,45 +63,61 @@ export function SettingsIcon() {
   );
 }
 
-export function ThidroomIcon() {
-  return (
-    <Tile bg="linear-gradient(160deg,#FFE29A,#FF9F6B)">
-      <ThidroomGlyph size={34} stroke="#5A2E0E" strokeWidth={2.2} />
-    </Tile>
-  );
-}
-
-export function BonkClockIcon() {
-  return (
-    <Tile bg="radial-gradient(circle at 30% 30%,#2B2F77,#0B1026)">
-      <BonkGlyph size={34} stroke="#FFF6C8" fill="#FFF6C8" strokeWidth={1.5} />
-    </Tile>
-  );
-}
-
-export function SrogIcon() {
-  return (
-    <Tile bg="linear-gradient(180deg,#6B7280,#374151)" grey>
-      <span className="text-[22px] font-black tracking-tight text-white/80">srog</span>
-      <div className="absolute h-[3px] w-[70%] rotate-[-35deg] rounded bg-white/70" />
-    </Tile>
-  );
-}
-
-export function PlecculatorIcon() {
+/** Calculator: dark keys, one of them pleccative. */
+export function CalculatorIcon() {
+  const keys = ['#505050', '#505050', '#FF9F0A', '#505050', '#9B5CFF', '#FF9F0A', '#505050', '#505050', '#FF9F0A'];
   return (
     <Tile bg="#1C1C1E">
-      <Calculator size={30} stroke="#FF9F0A" strokeWidth={2} />
-      <span className="absolute bottom-[8px] right-[11px] text-[12px] font-black text-plecc">|</span>
+      <svg viewBox="0 0 60 60" className="h-full w-full">
+        {keys.map((c, i) => (
+          <circle key={i} cx={17 + (i % 3) * 13} cy={17 + Math.floor(i / 3) * 13} r="5.2" fill={c} />
+        ))}
+        <text x="30" y="34" fill="#fff" fontSize="8" fontWeight="900" textAnchor="middle">|</text>
+      </svg>
     </Tile>
   );
 }
 
-export function SicnorpHelpIcon() {
+/** Clock: the hands go clockwise, anti-clockwise and windershlorb. */
+export function ClockIcon() {
   return (
-    <Tile bg="linear-gradient(135deg,#2EE06F,#9B5CFF)">
-      <SicnorpGlyph size={34} stroke="#fff" />
-      <CircleHelp size={13} className="absolute right-[8px] top-[8px]" stroke="#fff" />
+    <Tile bg="#0B0B0F">
+      <svg viewBox="0 0 60 60" className="h-full w-full">
+        <circle cx="30" cy="30" r="21" fill="#fff" />
+        {Array.from({ length: 12 }, (_, i) => {
+          const a = (i / 12) * Math.PI * 2;
+          return <line key={i} x1={30 + Math.sin(a) * 17} y1={30 - Math.cos(a) * 17} x2={30 + Math.sin(a) * 19.5} y2={30 - Math.cos(a) * 19.5} stroke="#111" strokeWidth="1.4" />;
+        })}
+        <line x1="30" y1="30" x2="30" y2="17" stroke="#111" strokeWidth="2.6" strokeLinecap="round" />
+        <line x1="30" y1="30" x2="40" y2="34" stroke="#111" strokeWidth="2" strokeLinecap="round" />
+        <line x1="30" y1="30" x2="21" y2="38" stroke="#2EE06F" strokeWidth="1.6" strokeLinecap="round" />
+        <circle cx="30" cy="30" r="1.8" fill="#FF9F0A" />
+      </svg>
+    </Tile>
+  );
+}
+
+export function HomeAppIcon() {
+  return (
+    <Tile bg="linear-gradient(160deg,#FFE29A,#FF9F6B)">
+      <House size={32} stroke="#5A2E0E" strokeWidth={2.2} />
+      <span className="absolute bottom-[10px] right-[11px] h-[8px] w-[8px] rounded-sm bg-pord ring-1 ring-[#5A2E0E]" />
+    </Tile>
+  );
+}
+
+export function StoreIcon() {
+  return (
+    <Tile bg="linear-gradient(180deg,#6B7280,#374151)" grey>
+      <ShoppingBag size={30} stroke="#fff" strokeWidth={2} />
+    </Tile>
+  );
+}
+
+export function TipsIcon() {
+  return (
+    <Tile bg="linear-gradient(135deg,#FFD43B,#FF9F0A)">
+      <Lightbulb size={32} stroke="#fff" strokeWidth={2.2} />
     </Tile>
   );
 }

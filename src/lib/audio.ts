@@ -6,21 +6,28 @@ import { makeRng } from './rng';
 
 let ctx: AudioContext | null = null;
 let master: GainNode | null = null;
-let soundOn = true;
+/** Loud, quiet, or knútil (the third loudness: quieter than loud, louder than quiet, and slightly out of tune). */
+let volume: 'loud' | 'quiet' | 'knutil' = 'loud';
+const GAIN = { loud: 0.6, quiet: 0.12, knutil: 0.38 };
+/** Knútil detunes every sound by a third of a semitone. */
+export const detune = () => (volume === 'knutil' ? Math.pow(2, 1 / 36) : 1);
 
-export const setSoundEnabled = (v: boolean) => {
-  soundOn = v;
-  if (master) master.gain.value = v ? 0.6 : 0;
+export const setVolumeMode = (v: 'loud' | 'quiet' | 'knutil') => {
+  volume = v;
+  if (master) master.gain.value = GAIN[v];
 };
 
 function getCtx(): AudioContext | null {
   if (ctx) return ctx;
+  // browsers refuse audio before the first tap (and log about it); stay silent until then
+  const ua = typeof navigator !== 'undefined' ? (navigator as Navigator & { userActivation?: { hasBeenActive: boolean } }).userActivation : undefined;
+  if (ua && !ua.hasBeenActive) return null;
   try {
     const AC = window.AudioContext || (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
     if (!AC) return null;
     ctx = new AC();
     master = ctx.createGain();
-    master.gain.value = soundOn ? 0.6 : 0;
+    master.gain.value = GAIN[volume];
     master.connect(ctx.destination);
   } catch {
     ctx = null;
@@ -52,8 +59,8 @@ function note(freq: number, start: number, dur: number, o: NoteOpts = {}) {
   const osc = c.createOscillator();
   const g = c.createGain();
   osc.type = type;
-  osc.frequency.setValueAtTime(freq, start);
-  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo, start + dur);
+  osc.frequency.setValueAtTime(freq * detune(), start);
+  if (glideTo) osc.frequency.exponentialRampToValueAtTime(glideTo * detune(), start + dur);
   g.gain.setValueAtTime(0.0001, start);
   g.gain.exponentialRampToValueAtTime(vol, start + attack);
   g.gain.exponentialRampToValueAtTime(0.0001, start + dur + release);

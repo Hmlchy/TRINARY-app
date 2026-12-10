@@ -7,7 +7,7 @@ import { useWeather } from '../../store/weather';
 import { dataSource } from '../../data/api';
 import { CONDITION_TEXT, cityWallClock, conditionOf } from '../../lib/weather';
 import { formatTemp, type TempUnit } from '../../lib/pord';
-import { clock12 } from '../../lib/time';
+import { clockUTC } from '../../lib/time';
 import { sceneFor, skyGradient } from './scene';
 import { haptics } from '../../lib/haptics';
 
@@ -24,7 +24,7 @@ function CityCard({ city, index, editing, onOpen }: { city: City; index: number;
       <button onClick={onOpen} className="relative flex h-[110px] flex-1 overflow-hidden rounded-2xl p-3.5 text-left text-white" style={{ background: skyGradient(scene) }}>
         <div className="flex min-w-0 flex-1 flex-col">
           <span className="truncate text-[22px] font-bold leading-tight">{index === 0 ? 'Home' : city.name}</span>
-          <span className="text-[14px] font-medium">{index === 0 ? city.name : f ? clock12(cityWallClock(f)) : city.country}</span>
+          <span className="text-[14px] font-medium">{index === 0 ? city.name : f ? clockUTC(cityWallClock(f)) : city.country}</span>
           <span className="mt-auto text-[14px] font-medium">{f ? (scene === 'trian' ? 'Trian' : scene === 'pord' ? 'Pord haze' : CONDITION_TEXT[conditionOf(f.current.code)]) : 'Loading…'}</span>
         </div>
         <div className="flex flex-col items-end">
@@ -84,7 +84,7 @@ export function CityList({ onPick, onClose }: { onPick: (i: number) => void; onC
             ))}
           </div>
         )}
-        <h1 className="mt-1 text-[34px] font-bold">Pordcast</h1>
+        <h1 className="mt-1 text-[34px] font-bold">Weather</h1>
         <div className="mt-2 flex items-center gap-2 rounded-xl bg-white/[.12] px-3 py-2">
           <Search size={17} className="text-white/50" />
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search for a city or airport" className="flex-1 bg-transparent text-[17px] outline-none placeholder:text-white/45" />

@@ -21,22 +21,23 @@ function Widgets() {
   const prev = useMarket((s) => s.prevClose.PORD);
   const bonk = bonkPhase();
   const pct = price && prev ? pctChange(prev, price) : null;
+  const pords = city ? dayPord(city.id) : 0;
   return (
     <div className="mt-2 flex justify-center gap-2 text-white">
-      <div className="material flex h-[62px] w-[100px] flex-col items-center justify-center rounded-2xl">
+      <div className="material flex h-[62px] w-[100px] flex-col items-center justify-center rounded-2xl" style={{ background: pords >= 6 ? 'rgba(46,224,111,.35)' : undefined }}>
         <PordGlyph size={16} className="text-pord" />
-        <div className="text-[15px] font-semibold">{city ? `${dayPord(city.id)} pords` : '— pords'}</div>
-        <div className="text-[10px] text-white/70">{city?.name}{fc ? ` · ${Math.round(fc.data.current.temp)}°` : ''}</div>
+        <div className="text-[15px] font-semibold">{city ? `${pords} pord${pords === 1 ? '' : 's'}` : '— pords'}</div>
+        <div className="text-[10px] text-white/70">Forecast{fc ? ` · ${Math.round(fc.data.current.temp)}°` : ''}</div>
       </div>
       <div className="material flex h-[62px] w-[100px] flex-col items-center justify-center rounded-2xl">
         <BonkGlyph size={16} />
         <div className="text-[12px] font-semibold leading-tight">{bonk.name}</div>
-        <div className="text-[10px] text-white/70">{bonk.illumination}% bonked</div>
+        <div className="text-[10px] text-white/70">|{bonk.illumination}% bonked</div>
       </div>
       <div className="material flex h-[62px] w-[100px] flex-col items-center justify-center rounded-2xl">
-        <div className="text-[11px] font-bold text-white/70">$PORD</div>
-        <div className="tabular text-[15px] font-semibold">{price ? formatTri(price, { prefix: '$' }) : '—'}</div>
-        {pct && <div className="tabular text-[10px] font-semibold" style={{ color: signColor(pct.s) }}>{formatTri(pct, { decimals: 2, showPlus: true, suffix: '%' })}</div>}
+        <div className="text-[11px] font-bold text-white/70">Markets · $PORD</div>
+        <div className="tabular text-[15px] font-semibold">{price ? formatTri({ m: price.m, s: '|' }, { prefix: '$' }) : '—'}</div>
+        {pct && <div className="tabular text-[10px] font-semibold" style={{ color: signColor(pct.s) }}>{formatTri({ m: pct.m, s: '|' }, { decimals: 2, suffix: '%' })}</div>}
       </div>
     </div>
   );
@@ -80,10 +81,13 @@ export function LockScreen() {
             <div className="text-[86px] font-bold leading-[1] tracking-[0.06em] text-pord" style={{ textShadow: '0 0 30px rgba(46,224,111,.55)' }}>
               TRIAN
             </div>
-            <div className="tabular mt-1 text-[15px] font-semibold text-pord-haze">{time} · {trianClock(now)}</div>
+            <div className="tabular mt-1 text-[15px] font-semibold text-pord-haze">{time} GM · {trianClock(now)}</div>
           </div>
         ) : (
-          <div className="tabular text-[96px] font-semibold leading-[1.02] tracking-[-0.02em]">{time}</div>
+          <div className="tabular flex items-start text-[96px] font-semibold leading-[1.02] tracking-[-0.02em]">
+            {time}
+            <span className="ml-1 mt-3 text-[26px] font-bold tracking-normal text-white [text-shadow:0_1px_8px_rgba(0,0,0,.45)]">GM</span>
+          </div>
         )}
         <Widgets />
 

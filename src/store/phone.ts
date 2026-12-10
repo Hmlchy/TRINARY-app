@@ -37,6 +37,8 @@ export interface Call {
   minimized: boolean;
   muted: boolean;
   speaker: boolean;
+  /** Speaker's third setting: neither loud nor quiet. */
+  knutil?: boolean;
   keypad: boolean;
   fromSelf?: boolean;
   caption?: string;

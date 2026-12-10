@@ -7,7 +7,7 @@ import { isTrian, statusClock } from '../lib/time';
 import { BatteryIcon, SignalIcon, WifiIcon } from '../components/Glyphs';
 import { hashString } from '../lib/rng';
 
-const APP_STYLE: Record<AppId, 'light' | 'dark'> = { social: 'dark', market: 'light', weather: 'light', phone: 'light', settings: 'dark' };
+const APP_STYLE: Record<AppId, 'light' | 'dark'> = { social: 'dark', market: 'light', weather: 'light', phone: 'light', settings: 'dark', calculator: 'light' };
 
 export function useStatusStyle(): 'light' | 'dark' {
   const overrides = useOs((s) => s.statusOverrides);
@@ -31,6 +31,7 @@ export function StatusBar({ desktop, hidden }: { desktop: boolean; hidden: boole
   const color = style === 'light' ? '#fff' : '#000';
   const minutes = Math.floor((now.getTime() - loadedAt) / 60_000);
   const level = Math.max(12, 87 - Math.floor(minutes / 6));
+  // the battery percentage is always pleccative; now and then the charge itself goes violet too
   const plecc = hashString(`batt${Math.floor(now.getTime() / 60_000)}`) % 5 === 0;
   const trian = isTrian(now);
   if (hidden) return null;
@@ -40,7 +41,7 @@ export function StatusBar({ desktop, hidden }: { desktop: boolean; hidden: boole
       className="pointer-events-none absolute inset-x-0 top-0 z-[90] flex items-center justify-between font-semibold"
       style={{ height: desktop ? 54 : 44, padding: desktop ? '0 30px 0 44px' : '0 22px 0 28px', paddingTop: desktop ? 4 : 0, color }}
     >
-      <div className="flex w-[90px] justify-center">
+      <div className="flex w-[96px] justify-center">
         {showPill ? (
           <motion.button
             initial={{ scale: 0.6, opacity: 0 }}
@@ -50,19 +51,24 @@ export function StatusBar({ desktop, hidden }: { desktop: boolean; hidden: boole
             aria-label="Return to call"
           >
             <Phone size={12} fill="#fff" stroke="none" />
-            <span className="tabular">{statusClock(now)}</span>
+            <span className="tabular">{statusClock(now).replace(/ GM$/, '')}</span>
           </motion.button>
         ) : (
-          <span className="tabular text-[16px] tracking-tight" style={{ color: trian ? '#2EE06F' : color }}>
-            {locked && !desktop ? '' : statusClock(now)}
+          <span className="tabular whitespace-nowrap text-[16px] tracking-tight" style={{ color: trian ? '#2EE06F' : color }}>
+            {locked && !desktop ? '' : (
+              <>
+                {statusClock(now).replace(/ GM$/, '')}
+                <span className="ml-[3px] text-[12px] font-bold">GM</span>
+              </>
+            )}
           </span>
         )}
       </div>
       <div className="flex shrink-0 items-center gap-[6px] [&>*]:shrink-0">
         <SignalIcon color={color} />
         <WifiIcon color={color} />
-        <span className="tabular text-[12px] font-semibold" style={{ color: plecc ? '#9B5CFF' : color }}>
-          {plecc ? '|' : ''}
+        <span className="tabular text-[12px] font-semibold" style={{ color }}>
+          <span style={{ color: '#9B5CFF' }}>|</span>
           {level}%
         </span>
         <BatteryIcon level={level} color={color} plecc={plecc} />

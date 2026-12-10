@@ -63,7 +63,7 @@ export function Profile({ userId = ME_ID, root }: { userId?: string; root?: bool
   const share = async () => {
     const url = `https://trinary.app/@${user.username}`;
     try {
-      if (navigator.share) await navigator.share({ title: `${user.username} on Pordgram`, url });
+      if (navigator.share) await navigator.share({ title: `${user.username} on Social`, url });
       else {
         await navigator.clipboard.writeText(url);
         useOs.getState().showToast('Profile link copied');

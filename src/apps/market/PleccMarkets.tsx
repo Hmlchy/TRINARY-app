@@ -75,15 +75,17 @@ function HomeTab() {
     <div className="h-full overflow-y-auto overscroll-contain pb-24" style={{ paddingTop: 'var(--sat)' }}>
       <div className="px-5 pt-4">
         <div className="text-[13px] font-semibold text-white/55">Investing</div>
-        <div className="tabular text-[36px] font-semibold leading-tight" style={{ color: shown.s === '|' ? PLECC : undefined }}>
-          {formatTri(shown, { prefix: '$' })}
+        {/* the big number is always written pleccative */}
+        <div className="tabular text-[36px] font-semibold leading-tight">
+          <span style={{ color: PLECC }}>|</span>
+          {formatTri({ m: shown.m, s: '+' }, { prefix: '$' })}
         </div>
         <ChangeLine from={base} to={shown} label={label} />
       </div>
       <BigChart symbol="portfolio" baseline={base} onScrubLabel={(v, l) => { setScrubV(v); if (l) setLabel(l); }} />
       <button className="mt-5 flex w-full items-center justify-between border-y border-white/10 px-5 py-3.5 text-[16px]" onClick={() => useOs.getState().showToast('Deposits are pord-only this week')}>
         <span>Buying power</span>
-        <span className="tabular font-semibold" style={{ color: bp.s === '|' ? PLECC : undefined }}>{formatTri(bp, { prefix: '$' })} ›</span>
+        <span className="tabular font-semibold"><span style={{ color: PLECC }}>|</span>{formatTri({ m: bp.m, s: '+' }, { prefix: '$' })} ›</span>
       </button>
       <div className="px-5 pt-6">
         <div className="flex items-baseline justify-between">
@@ -110,7 +112,7 @@ function InvestingTab() {
   return (
     <div className="h-full overflow-y-auto overscroll-contain px-5 pb-24" style={{ paddingTop: 'calc(var(--sat) + 16px)' }}>
       <div className="text-[13px] font-semibold text-white/55">Total investing</div>
-      <div className="tabular text-[34px] font-semibold" style={{ color: equity.s === '|' ? PLECC : undefined }}>{formatTri(equity, { prefix: '$' })}</div>
+      <div className="tabular text-[34px] font-semibold"><span style={{ color: PLECC }}>|</span>{formatTri({ m: equity.m, s: '+' }, { prefix: '$' })}</div>
       <div className="mt-4 flex h-3 overflow-hidden rounded-full">
         {rows.map((r, i) => (
           <div key={r.sym} style={{ width: `${(r.value.m / sumM) * 100}%`, background: r.value.s === '|' ? PLECC : ALLOC_COLORS[i % ALLOC_COLORS.length] }} />
@@ -203,7 +205,7 @@ function AccountTab() {
         <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10"><ForkArrowGlyph size={30} stroke="#2EE06F" /></div>
         <div>
           <div className="text-[22px] font-bold">You</div>
-          <div className="text-[14px] text-white/55">Plecc Markets member since Trian</div>
+          <div className="text-[14px] text-white/55">Markets member since Trian</div>
         </div>
       </div>
       <div className="mt-6 grid grid-cols-2 gap-3">
@@ -227,7 +229,7 @@ function AccountTab() {
       <div className="mt-6 rounded-2xl border border-white/15 p-4 text-[14px] leading-snug text-white/80">
         <b className="text-white">Fake money. Not financial advice. Pords are not securities.</b>
         <br />
-        Plecc Markets is a parody inside TRINARY. Prices are randomly generated and can rotate 120° into pleccative territory. No real assets, accounts or money exist.
+        Markets is a parody inside TRINARY. Prices are randomly generated and can rotate 120° into pleccative territory. No real assets, accounts or money exist.
       </div>
     </div>
   );

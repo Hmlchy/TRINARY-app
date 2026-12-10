@@ -12,7 +12,7 @@ import { SicnorpGlyph } from '../../components/Glyphs';
 import { timeAgoShort } from '../../lib/time';
 import { babble, keyTone } from '../../lib/audio';
 import { haptics } from '../../lib/haptics';
-import { rand } from '../../lib/rng';
+import { hashString, rand } from '../../lib/rng';
 import { Segmented } from '../../components/ui';
 
 type Tab = 'favorites' | 'recents' | 'contacts' | 'keypad' | 'voicemail';
@@ -210,6 +210,14 @@ function ContactDetail({ contact }: { contact: Contact }) {
             </button>
           ))}
         </div>
+        <div className="mt-4 w-full overflow-hidden rounded-xl bg-[#1c1c1e] text-[15px]">
+          {nameParts(contact.name).map(([k, v], i) => (
+            <div key={k} className={`flex justify-between px-4 py-2 ${i ? 'border-t border-white/10' : ''}`}>
+              <span className="text-white/50">{k}</span>
+              <span className={k === 'Mixel name' ? 'text-pord' : ''}>{v}</span>
+            </div>
+          ))}
+        </div>
         <div className="mt-4 w-full rounded-xl bg-[#1c1c1e] px-4 py-2.5">
           <div className="text-[14px]">{contact.label}</div>
           <button className="text-[17px]" style={{ color: BLUE }} onClick={() => dial(contact)}>{contact.number}</button>
@@ -282,25 +290,43 @@ function Keypad() {
   );
 }
 
+const MIDDLE = ['Pord', 'Trian', 'Bonk', 'Gop', 'Clorp', 'Vorp', 'Plim'];
+const MIXEL = ['Splorch', 'Knútil', 'Gwoop', 'Yurrr', 'Glimth', 'Windershlorb', 'Picfasd', 'Shnoberglob', 'Frald', 'Glorbell'];
+
+/** First, middle, last and mixel name. The mixel name is the third kind of name, between middle and last. */
+function nameParts(full: string): [string, string][] {
+  const parts = full.replace(/\(.*?\)/g, '').trim().split(/\s+/);
+  const h = hashString(full);
+  return [
+    ['First name', parts[0] ?? full],
+    ['Middle name', MIDDLE[h % MIDDLE.length]],
+    ['Mixel name', MIXEL[(h >> 3) % MIXEL.length]],
+    ['Last name', parts.length > 1 ? parts.slice(1).join(' ') : '—'],
+  ];
+}
+
 function Voicemail() {
   const [playing, setPlaying] = useState<number | null>(null);
+  /** Play, pause, or prunzk: the third one plays it backwards, higher, and for slightly too long. */
+  const [prunzk, setPrunzk] = useState(false);
   const [progress, setProgress] = useState(0);
   useEffect(() => {
     if (playing == null) return;
     const vm = VOICEMAILS[playing];
-    setProgress(0);
+    setProgress(prunzk ? 1 : 0);
     const start = Date.now();
     const t = window.setInterval(() => {
       const p = (Date.now() - start) / 1000 / Math.min(vm.duration, 8);
-      if (p >= 1) {
+      if (p >= (prunzk ? 1.15 : 1)) {
         setPlaying(null);
+        setPrunzk(false);
         return;
       }
-      setProgress(p);
-      if (Math.random() < 0.5) babble(vm.from === 'The Bonk' ? 0.6 : 1, 3);
+      setProgress(prunzk ? Math.max(0, 1 - p) : p);
+      if (Math.random() < 0.5) babble((vm.from === 'The Bonk' ? 0.6 : 1) * (prunzk ? 1.7 : 1), 3);
     }, 450);
     return () => window.clearInterval(t);
-  }, [playing]);
+  }, [playing, prunzk]);
   return (
     <div className="h-full overflow-y-auto overscroll-contain pb-24">
       <LargeTitle right={<span>Greeting</span>}>Voicemail</LargeTitle>
@@ -315,8 +341,11 @@ function Voicemail() {
               <span className="mr-1 text-[11px] font-bold uppercase text-white/40">Transcription</span>“{v.text}”
             </div>
             <div className="mt-2 flex items-center gap-3">
-              <button aria-label={playing === i ? 'Pause' : 'Play'} onClick={() => setPlaying(playing === i ? null : i)} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: BLUE }}>
-                {playing === i ? <Pause size={15} fill="#fff" stroke="none" /> : <Play size={15} fill="#fff" stroke="none" className="ml-0.5" />}
+              <button aria-label={playing === i && !prunzk ? 'Pause' : 'Play'} onClick={() => { setPrunzk(false); setPlaying(playing === i && !prunzk ? null : i); }} className="flex h-8 w-8 items-center justify-center rounded-full" style={{ background: BLUE }}>
+                {playing === i && !prunzk ? <Pause size={15} fill="#fff" stroke="none" /> : <Play size={15} fill="#fff" stroke="none" className="ml-0.5" />}
+              </button>
+              <button aria-label="Prunzk" onClick={() => { setPrunzk(true); setPlaying(playing === i && prunzk ? null : i); }} className="flex h-8 items-center justify-center rounded-full bg-plecc px-2.5 text-[12px] font-bold text-white">
+                prunzk
               </button>
               <div className="h-1 flex-1 overflow-hidden rounded bg-white/15">
                 <div className="h-full bg-white/70" style={{ width: `${playing === i ? progress * 100 : 0}%` }} />

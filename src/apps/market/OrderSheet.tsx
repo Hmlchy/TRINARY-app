@@ -1,6 +1,7 @@
 /** Order flow: amount on a custom keypad → review → swipe up to submit → filled (with confetti). */
 import { AnimatePresence, animate, motion, useMotionValue, useTransform } from 'framer-motion';
 import { useEffect, useState } from 'react';
+import { Segmented } from '../../components/ui';
 import { ChevronUp, Delete, X } from 'lucide-react';
 import { BottomSheet } from '../../components/BottomSheet';
 import { Confetti } from '../../components/Effects';
@@ -55,6 +56,7 @@ export function OrderSheet({ symbol, side, onClose }: { symbol: string; side: Or
   const [step, setStep] = useState<'amount' | 'review' | 'done'>('amount');
   const [error, setError] = useState<string | null>(null);
   const [order, setOrder] = useState<Order | null>(null);
+  const [pay, setPay] = useState<'card' | 'cash' | 'cirnk'>('cash');
   const [confetti, setConfetti] = useState(0);
 
   useEffect(() => {
@@ -156,6 +158,13 @@ export function OrderSheet({ symbol, side, onClose }: { symbol: string; side: Or
                 <div className="flex justify-between"><span className="text-white/60">Est. price</span><span className="tabular">{formatTri(price, { prefix: '$' })}</span></div>
                 <div className="flex justify-between"><span className="text-white/60">Est. shares</span><span className="tabular" style={{ color: side === 'plecc' ? '#9B5CFF' : undefined }}>{side === 'plecc' ? '|' : ''}{(dollars / price.m).toFixed(5)}</span></div>
                 <div className="flex justify-between"><span className="text-white/60">Fees</span><span className="tabular">$0.00 (|$0.00)</span></div>
+                <div className="flex items-center justify-between gap-4">
+                  <span className="text-white/60">Pay with</span>
+                  <div className="w-[200px]">
+                    <Segmented dark value={pay} onChange={setPay} options={[{ value: 'card', label: 'Card' }, { value: 'cash', label: 'Cash' }, { value: 'cirnk', label: 'Cirnk' }]} />
+                  </div>
+                </div>
+                {pay === 'cirnk' && <div className="text-[13px] text-plecc">Cirnk is neither card nor cash. It settles at Trian.</div>}
               </div>
               <button className="mt-4 self-start text-[14px] font-semibold" style={{ color }} onClick={() => setStep('amount')}>Edit</button>
               <div className="mt-auto pb-4">

@@ -4,11 +4,11 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { safeStorage } from '../lib/storage';
 import { uid } from '../lib/rng';
 import { setForceTrian } from '../lib/time';
-import { setHapticsEnabled } from '../lib/haptics';
-import { setSoundEnabled } from '../lib/audio';
+import { setHapticsMode } from '../lib/haptics';
+import { setVolumeMode } from '../lib/audio';
 import { sfx } from '../lib/audio';
 
-export type AppId = 'social' | 'market' | 'weather' | 'phone' | 'settings';
+export type AppId = 'social' | 'market' | 'weather' | 'phone' | 'settings' | 'calculator';
 
 export interface DeepLink {
   app: AppId;
@@ -32,23 +32,35 @@ export interface Rect {
   h: number;
 }
 
+/** On, off, or clorp: the third switch position. Clorp decides each time, and does not explain itself. */
+export type Switch3 = 'on' | 'off' | 'clorp';
+export type Volume = 'loud' | 'quiet' | 'knutil';
+export type Display = 'bright' | 'dark' | 'nelt';
+
+export const isOn = (v: Switch3) => v === 'on' || (v === 'clorp' && Math.random() < 0.5);
+
 export interface Settings {
-  callsEnabled: boolean;
-  callMinMinutes: number;
-  callMaxMinutes: number;
-  ambientNotifications: boolean;
-  haptics: boolean;
-  sound: boolean;
+  calls: Switch3;
+  /** Seconds before the first call after the phone starts. */
+  firstCallSeconds: number;
+  callMinSeconds: number;
+  callMaxSeconds: number;
+  ambientNotifications: Switch3;
+  haptics: Switch3;
+  sound: Volume;
+  display: Display;
   forceTrian: boolean;
 }
 
 export const DEFAULT_SETTINGS: Settings = {
-  callsEnabled: true,
-  callMinMinutes: 2,
-  callMaxMinutes: 4,
-  ambientNotifications: true,
-  haptics: true,
-  sound: true,
+  calls: 'on',
+  firstCallSeconds: 5,
+  callMinSeconds: 60,
+  callMaxSeconds: 120,
+  ambientNotifications: 'on',
+  haptics: 'on',
+  sound: 'loud',
+  display: 'bright',
   forceTrian: false,
 };
 
@@ -97,8 +109,8 @@ export const getIconRect = (app: AppId) => iconRects[app] ?? null;
 
 function applySettings(s: Settings) {
   setForceTrian(s.forceTrian);
-  setHapticsEnabled(s.haptics);
-  setSoundEnabled(s.sound);
+  setHapticsMode(s.haptics);
+  setVolumeMode(s.sound);
 }
 
 export const useOs = create<OsState>()(
@@ -172,9 +184,24 @@ export const useOs = create<OsState>()(
     }),
     {
       name: 'trinary:os',
-      version: 1,
+      version: 2,
       storage: createJSONStorage(() => safeStorage),
       partialize: (s) => ({ settings: s.settings }),
+      migrate: (persisted) => {
+        // v1 stored plain booleans and minutes
+        const old = ((persisted as { settings?: Record<string, unknown> } | null)?.settings ?? {}) as Record<string, unknown>;
+        const sw = (v: unknown): Switch3 => (v === false ? 'off' : 'on');
+        return {
+          settings: {
+            ...DEFAULT_SETTINGS,
+            calls: sw(old.callsEnabled),
+            ambientNotifications: sw(old.ambientNotifications),
+            haptics: sw(old.haptics),
+            sound: old.sound === false ? 'quiet' : 'loud',
+            forceTrian: old.forceTrian === true,
+          },
+        };
+      },
       merge: (persisted, current) => {
         const p = (persisted ?? {}) as Partial<OsState>;
         const settings = { ...DEFAULT_SETTINGS, ...(p.settings ?? {}) };

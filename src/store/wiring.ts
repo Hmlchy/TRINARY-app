@@ -18,7 +18,7 @@ export function wireApps() {
     useMarket.getState().jolt(symbol, pct, sign, reason);
     useOs.getState().notify({
       app: 'market',
-      title: 'Plecc Markets',
+      title: 'Markets',
       body: `$${symbol} moved ${formatTri({ m: pct, s: sign }, { decimals: 1, showPlus: true, suffix: '%' })} today. ${reason}`,
       deepLink: { app: 'market', target: `stock:${symbol}` },
     });
@@ -28,15 +28,15 @@ export function wireApps() {
     const post = useSocial.getState().addPost({ userId, caption, images: [seed ?? `bus-${Date.now()}`], temp, location });
     useOs.getState().notify({
       app: 'social',
-      title: 'Pordgram',
+      title: 'Social',
       body: notify ?? caption,
       deepLink: { app: 'social', target: `post:${post.id}` },
     });
   });
 
   bus.on('weather:alert', ({ city, kind, detail }) => {
-    useOs.getState().notify({ app: 'weather', title: 'Pordcast', body: `${kind} in effect for ${city}. ${detail}`, deepLink: { app: 'weather' } });
-    // Weather alerts also post to Pordgram from the official account.
+    useOs.getState().notify({ app: 'weather', title: 'Weather', body: `${kind} in effect for ${city}. ${detail}`, deepLink: { app: 'weather' } });
+    // Weather alerts also post to Social from the official account.
     window.setTimeout(() => {
       useSocial.getState().addPost({
         userId: 'pordcast_official',
